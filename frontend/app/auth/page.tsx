@@ -22,9 +22,6 @@ export default function AuthPage() {
 
   return (
     <div className="max-w-md mx-auto space-y-4">
-      <div className="text-sm text-gray-400 bg-gray-800 rounded p-3">
-        Tài khoản mặc định: <b>admin@example.com / admin123</b> (admin) | <b>user@example.com / user123</b> (user)
-      </div>
       <div className="flex gap-2">
         {(["login","register"] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}

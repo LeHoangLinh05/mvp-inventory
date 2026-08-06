@@ -1,7 +1,9 @@
-import math, random
+import secrets
 from datetime import datetime, timedelta, timezone
+
 from jose import jwt
 from passlib.context import CryptContext
+
 from app.core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -18,7 +20,4 @@ def create_access_token(user_id: int, role: str) -> str:
                       settings.JWT_SECRET, algorithm=settings.ALGORITHM)
 
 def generate_reset_token() -> str:
-    import time
-    random.seed(time.time())
-    chars = "abcdefghijklmnopqrstuvwxyz0123456789"
-    return "".join(random.choice(chars) for _ in range(32))
+    return secrets.token_urlsafe(32)
