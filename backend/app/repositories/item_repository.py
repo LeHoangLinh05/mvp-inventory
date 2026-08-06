@@ -1,14 +1,16 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.inventory import Item, StockMovement
 from app.schemas.item import ItemCreate, ItemUpdate
+
 
 class ItemRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_all(self) -> list[Item]:
-        result = await self.db.execute(select(Item).where(Item.is_active == True))
+    async def get_all(self, skip: int = 0, limit: int = 100) -> list[Item]:
+        result = await self.db.execute(select(Item).where(Item.is_active == True).offset(skip).limit(limit))
         return list(result.scalars().all())
 
     async def get_by_id(self, item_id: int) -> Item | None:
