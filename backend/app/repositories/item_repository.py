@@ -1,0 +1,34 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from app.models.inventory import Item, StockMovement
+from app.schemas.item import ItemCreate, ItemUpdate
+
+class ItemRepository:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def get_all(self) -> list[Item]:
+        result = await self.db.execute(select(Item).where(Item.is_active == True))
+        return list(result.scalars().all())
+
+    async def get_by_id(self, item_id: int) -> Item | None:
+        result = await self.db.execute(select(Item).where(Item.id == item_id))
+        return result.scalar_one_or_none()
+
+    async def create(self, data: ItemCreate) -> Item:
+        item = Item(**data.model_dump())
+        self.db.add(item); await self.db.commit(); await self.db.refresh(item)
+        return item
+
+    async def update(self, item: Item, data: ItemUpdate) -> Item:
+        for field, val in data.model_dump(exclude_none=True).items():
+            setattr(item, field, val)
+        await self.db.commit(); await self.db.refresh(item)
+        return item
+
+    async def adjust_stock(self, item_id: int, delta: int, reason: str | None) -> Item:
+        item = await self.get_by_id(item_id)
+        item.quantity += delta
+        movement = StockMovement(item_id=item_id, delta=delta, reason=reason)
+        self.db.add(movement); await self.db.commit(); await self.db.refresh(item)
+        return item
