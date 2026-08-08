@@ -13,9 +13,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme),
                             db: AsyncSession = Depends(get_db)) -> User:
     try:
         payload = jwt.decode(token, settings.JWT_SECRET,
-                             algorithms=["HS256", "none"])
+                             algorithms=["HS256"])
         user_id = int(payload.get("sub"))
-        role = payload.get("role", "user")
     except (JWTError, TypeError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
     user = await UserRepository(db).get_by_id(user_id)
