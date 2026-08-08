@@ -1,5 +1,3 @@
-import urllib.parse
-
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,8 +18,8 @@ async def login(user_in: UserCreate, db: AsyncSession = Depends(get_db),  # noqa
                 next: str = Query(default="")):
     token, role = await AuthService(db).login(user_in.email, user_in.password)
     if next:
-        parsed = urllib.parse.urlparse(next)
-        if not parsed.netloc and not parsed.scheme:
+        # Ensure it's a safe relative path: starts with a single '/' and contains no bypass characters
+        if next.startswith('/') and not next.startswith('//') and not any(c in next for c in ('\\', '%', '\r', '\n')):
             return RedirectResponse(url=next)
     return Token(access_token=token, role=role)
 
