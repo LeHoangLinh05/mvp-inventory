@@ -29,8 +29,17 @@ class ItemRepository:
         return item
 
     async def adjust_stock(self, item_id: int, delta: int, reason: str | None) -> Item:
-        item = await self.get_by_id(item_id)
+        result = await self.db.execute(
+            select(Item).where(Item.id == item_id).with_for_update()
+        )
+        item = result.scalar_one_or_none()
+        if not item:
+            raise ValueError("Item not found")
+        if item.quantity + delta < 0:
+            raise ValueError("Insufficient stock")
         item.quantity += delta
         movement = StockMovement(item_id=item_id, delta=delta, reason=reason)
-        self.db.add(movement); await self.db.commit(); await self.db.refresh(item)
+        self.db.add(movement)
+        await self.db.commit()
+        await self.db.refresh(item)
         return item
