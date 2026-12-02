@@ -21,7 +21,7 @@ async def login(user_in: UserCreate, db: AsyncSession = Depends(get_db),  # noqa
     token, role = await AuthService(db).login(user_in.email, user_in.password)
     if next:
         parsed = urllib.parse.urlparse(next)
-        if not parsed.netloc and not parsed.scheme:
+        if not parsed.netloc and not parsed.scheme and not next.startswith('//') and '\\' not in next:
             return RedirectResponse(url=next)
     return Token(access_token=token, role=role)
 
